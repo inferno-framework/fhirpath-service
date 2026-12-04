@@ -19,13 +19,13 @@ dependencies {
     implementation("ca.uhn.hapi.fhir", "org.hl7.fhir.utilities", "${property("fhirCoreVersion")}")
 
     // ucum is a dependency of the FHIRPathEngine
-    implementation("org.fhir", "ucum", "1.0.8")
+    implementation("org.fhir", "ucum", "1.0.12")
 
     // GSON for our JSON needs
-    implementation("com.google.code.gson", "gson", "2.10.1")
+    implementation("com.google.code.gson", "gson", "2.15.0")
 
     // Basic logging. Reload4J is a security-focused fork of Log4J 1.x
-    implementation("org.slf4j", "slf4j-reload4j", "2.0.7")
+    implementation("org.slf4j", "slf4j-reload4j", "2.0.20")
 
     // Web Server
     implementation("com.sparkjava", "spark-core", "2.9.4")
@@ -33,8 +33,20 @@ dependencies {
     // Package Loading
     implementation("org.apache.commons", "commons-compress", "1.28.0")
 
+    // Pin libraries that other dependencies bring in, to pick up security fixes.
+    // Jackson and Guava come in through org.hl7.fhir; Jetty comes in through Spark.
+    // Jetty 9.4.58 is the last 9.4 release on Maven Central. These advisories have no
+    // fix available for 9.4 and stay open until Spark is replaced:
+    // CVE-2026-2332, CVE-2026-10050, CVE-2026-6790, CVE-2025-11143, CVE-2024-6763.
+    implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
+    implementation(platform("org.eclipse.jetty:jetty-bom:9.4.58.v20250814"))
+    constraints {
+        implementation("com.google.guava:guava:33.8.0-jre")
+    }
+
     // Testing stuff
-    testImplementation("org.junit.jupiter", "junit-jupiter", "5.9.3")
+    testImplementation("org.junit.jupiter", "junit-jupiter", "6.1.3")
+    testRuntimeOnly("org.junit.platform", "junit-platform-launcher", "6.1.3")
 }
 
 java {
